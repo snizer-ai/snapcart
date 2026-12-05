@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F6F50" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SnapCart" />
+  <title>SnapCart — Picture-Driven Household Shopping List</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>SnapCart</h1>
+            <span class="brand-sub">Visual Household List</span>
+          </div>
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="App views">
+          <button
+            id="tabCatalog"
+            class="mode-tab active"
+            role="tab"
+            aria-selected="true"
+            data-view="catalog"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span>My Items</span>
+            <span id="catalogCountBadge" class="tab-badge">0</span>
+          </button>
+
+          <button
+            id="tabShopping"
+            class="mode-tab"
+            role="tab"
+            aria-selected="false"
+            data-view="shopping"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span>Shopping List</span>
+            <span id="cartCountBadge" class="tab-badge accent">0</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <span id="offlineBadge" class="offline-badge hidden" title="Working offline with cached app &amp; local photos">Offline</span>
+          <button id="btnInstallApp" class="btn btn-outline btn-sm hidden" title="Install SnapCart as an app">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Install App</span>
+          </button>
+          <button id="btnAddPhotoTop" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Snap Item</span>
+          </button>
+          <button id="btnManageCategories" class="btn btn-icon" title="Organize Categories" aria-label="Organize Categories">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+          </button>
+          <button id="btnDataBackup" class="btn btn-icon" title="Backup & Settings" aria-label="Backup and Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- VIEW 1: HOUSEHOLD ITEM CATALOG -->
+      <section id="viewCatalog" class="view-panel active" aria-labelledby="tabCatalog">
+        <!-- Sample items notice (hidden if dismissed or no samples) -->
+        <div id="sampleBanner" class="sample-banner hidden">
+          <div class="sample-banner-text">
+            <strong>Starter household photos loaded</strong> — Tap any item to add it to your cart, or snap photos of your own items around the house.
+          </div>
+          <button id="btnClearSamples" class="btn btn-sm btn-ghost">Clear Samples</button>
+        </div>
+
+        <!-- Toolbar: Search + Group toggle -->
+        <div class="catalog-toolbar">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search household items by name or note..." autocomplete="off" />
+            <button id="btnClearSearch" class="search-clear hidden" aria-label="Clear search">&times;</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="toggle-pill" title="Group items into category sections">
+              <input id="toggleGroupByCategory" type="checkbox" checked />
+              <span>Group by Category</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Category Filter Strip -->
+        <div class="category-strip-wrap">
+          <div id="categoryFilterStrip" class="category-strip" role="listbox" aria-label="Filter by category"></div>
+          <button id="btnQuickNewCategory" class="cat-chip cat-chip-add" title="Add or edit categories">
+            + Categories
+          </button>
+        </div>
+
+        <!-- Catalog Items Container -->
+        <div id="catalogContainer" class="catalog-container"></div>
+      </section>
+
+      <!-- VIEW 2: SHOPPING LIST (PICTURE CART) -->
+      <section id="viewShopping" class="view-panel" aria-labelledby="tabShopping">
+        <div id="shoppingSummaryBar" class="shopping-summary">
+          <div class="summary-left">
+            <div class="summary-title-row">
+              <h2>Shopping List</h2>
+              <span id="shoppingProgressText" class="progress-label">0 of 0 picked up</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="shoppingProgressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <div class="segmented-control" role="group" aria-label="List layout">
+              <button id="btnLayoutCards" class="seg-btn active" data-layout="cards" title="Large Photo Cards">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span>Cards</span>
+              </button>
+              <button id="btnLayoutCompact" class="seg-btn" data-layout="compact" title="Compact Photo Checklist">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <rect x="3" y="4" width="3" height="3"></rect>
+                  <rect x="3" y="10.5" width="3" height="3"></rect>
+                  <rect x="3" y="17" width="3" height="3"></rect>
+                </svg>
+                <span>Checklist</span>
+              </button>
+            </div>
+
+            <button id="btnPrintList" class="btn btn-outline btn-sm" title="Print visual shopping list">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Print</span>
+            </button>
+            <button id="btnClearChecked" class="btn btn-outline btn-sm">Clear Checked</button>
+            <button id="btnFinishShopping" class="btn btn-accent btn-sm">Finish Trip</button>
+          </div>
+        </div>
+
+        <div id="shoppingContainer" class="shopping-container"></div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Cart Bar (visible in Catalog when cart has items) -->
+    <div id="floatingCartBar" class="floating-cart-bar hidden" role="region" aria-label="Shopping cart preview">
+      <div class="floating-cart-inner">
+        <div class="floating-cart-thumbs" id="floatingCartThumbs"></div>
+        <div class="floating-cart-info">
+          <strong id="floatingCartTitle">0 items in cart</strong>
+          <span id="floatingCartSub">Ready to build your picture shopping list</span>
+        </div>
+        <button id="btnGoToShoppingList" class="btn btn-accent">
+          <span>View Shopping List</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile FAB for quick photo snap -->
+    <button id="fabSnapItem" class="fab-snap" aria-label="Snap household item photo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- MODAL: ADD / EDIT HOUSEHOLD ITEM (PHOTO-FIRST) -->
+  <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="itemModalTitle">Snap Household Item</h2>
+        <button class="modal-close" data-close-modal="itemModal" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="itemForm" class="modal-body">
+        <input type="hidden" id="editItemId" />
+
+        <!-- Photo Capture Stage -->
+        <div class="photo-capture-zone" id="photoDropZone">
+          <!-- Preview State -->
+          <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+            <img id="photoPreviewImg" alt="Household item preview" />
+            <div class="photo-preview-actions">
+              <button type="button" id="btnRetakeLive" class="btn btn-sm btn-light">
+                Retake with Camera
+              </button>
+              <button type="button" id="btnReplaceUpload" class="btn btn-sm btn-light">
+                Choose Another Photo
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Camera State -->
+          <div id="cameraLiveWrap" class="camera-live-wrap hidden">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-controls">
+              <button type="button" id="btnFlipCamera" class="btn btn-sm btn-light" title="Switch front/rear camera">Flip</button>
+              <button type="button" id="btnShutter" class="btn-shutter" aria-label="Take photo">
+                <span class="shutter-inner"></span>
+              </button>
+              <button type="button" id="btnCancelCamera" class="btn btn-sm btn-light">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Empty Capture Prompt State -->
+          <div id="photoEmptyWrap" class="photo-empty-wrap">
+            <div class="photo-empty-icon" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </div>
+            <p class="photo-empty-title">Take a picture of your household item</p>
+            <p class="photo-empty-hint">Use your camera, upload a photo, drag &amp; drop, or paste (Ctrl+V)</p>
+            <div class="photo-empty-buttons">
+              <button type="button" id="btnStartCamera" class="btn btn-primary">
+                Open Live Camera
+              </button>
+              <label class="btn btn-outline file-btn">
+                Take / Upload Photo
+                <input id="photoFileInput" type="file" accept="image/*" capture="environment" hidden />
+              </label>
+            </div>
+            <p id="cameraErrorMsg" class="camera-error hidden"></p>
+          </div>
+        </div>
+
+        <!-- Item Details -->
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="itemNameInput">Item Name <span class="req">*</span></label>
+            <input id="itemNameInput" type="text" required placeholder="e.g., Dish Soap, Organic Whole Milk, AA Batteries" maxlength="80" />
+          </div>
+
+          <div class="form-field full">
+            <div class="label-row">
+              <label>Category <span class="req">*</span></label>
+              <button type="button" id="btnInlineAddCategory" class="link-btn">+ New Category</button>
+            </div>
+            <div id="inlineCategoryForm" class="inline-cat-form hidden">
+              <input id="inlineCatEmoji" type="text" class="emoji-input" value="📦" maxlength="4" aria-label="Category icon" />
+              <input id="inlineCatName" type="text" placeholder="Category name (e.g. Garage)" maxlength="32" />
+              <input id="inlineCatColor" type="color" value="#3B82F6" aria-label="Category color" />
+              <button type="button" id="btnSaveInlineCat" class="btn btn-sm btn-primary">Add</button>
+            </div>
+            <div id="itemCategoryGrid" class="category-selector-grid"></div>
+          </div>
+
+          <div class="form-field">
+            <label for="itemQtyInput">Default Quantity</label>
+            <input id="itemQtyInput" type="number" min="1" max="99" value="1" />
+          </div>
+
+          <div class="form-field">
+            <label for="itemUnitInput">Unit / Pack Size</label>
+            <input id="itemUnitInput" type="text" placeholder="e.g., bottle, pack, lb, gallon" maxlength="24" />
+          </div>
+
+          <div class="form-field full">
+            <label for="itemNotesInput">Notes / Brand (optional)</label>
+            <input id="itemNotesInput" type="text" placeholder="e.g., Unscented, 2% lactose-free, aisle 4" maxlength="120" />
+          </div>
+
+          <div class="form-field full" id="addToCartOnSaveRow">
+            <label class="checkbox-row">
+              <input id="itemAddToCartCheck" type="checkbox" />
+              <span>Add this item to my Shopping Cart right away</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="btnDeleteItem" class="btn btn-danger-ghost hidden">Delete Item</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close-modal="itemModal">Cancel</button>
+            <button type="submit" id="btnSaveItem" class="btn btn-primary">Save Household Item</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PHOTO LIGHTBOX (TAP PHOTO IN STORE TO ZOOM) -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-card">
+      <button class="modal-close lightbox-close" data-close-modal="lightboxModal" aria-label="Close photo">&times;</button>
+      <img id="lightboxImg" alt="" />
+      <div class="lightbox-caption">
+        <div id="lightboxCat" class="cat-pill-sm"></div>
+        <h3 id="lightboxTitle"></h3>
+        <p id="lightboxNotes"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE CATEGORIES -->
+  <div id="categoriesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="categoriesModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="categoriesModalTitle">Organize Categories</h2>
+        <button class="modal-close" data-close-modal="categoriesModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Reorder categories to match your store aisles, or create custom rooms and sections.</p>
+
+        <form id="newCategoryForm" class="new-cat-row">
+          <input id="newCatEmoji" type="text" class="emoji-input" value="🏠" maxlength="4" aria-label="Category emoji" />
+          <input id="newCatName" type="text" placeholder="New category name..." maxlength="32" required />
+          <input id="newCatColor" type="color" value="#1F6F50" aria-label="Category color" />
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        </form>
+
+        <ul id="categoriesList" class="categories-manage-list"></ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="categoriesModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP & SETTINGS -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="backupModalTitle">Backup &amp; Data</h2>
+        <button class="modal-close" data-close-modal="backupModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body backup-body">
+        <div class="backup-stats" id="storageStats"></div>
+
+        <div class="backup-section">
+          <h3>Export &amp; Transfer</h3>
+          <p>Download all your household item photos, categories, and current shopping cart as a portable JSON file.</p>
+          <div class="backup-btn-row">
+            <button id="btnExportData" class="btn btn-primary">Export Backup (.json)</button>
+            <label class="btn btn-outline file-btn">
+              Import Backup (.json)
+              <input id="importFileInput" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="backup-section">
+          <h3>Web App &amp; Offline Mode</h3>
+          <p id="pwaStatusText">Checking offline cache status...</p>
+          <div class="backup-btn-row">
+            <button id="btnInstallFromModal" class="btn btn-outline hidden">Install SnapCart App</button>
+          </div>
+        </div>
+
+        <div class="backup-section">
+          <h3>Sample Catalog</h3>
+          <p>Want to test with starter household item photos or start completely fresh?</p>
+          <div class="backup-btn-row">
+            <button id="btnReloadSamples" class="btn btn-outline">Load Sample Items</button>
+            <button id="btnResetAll" class="btn btn-danger-ghost">Clear Everything</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="backupModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="samples.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="camera.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
